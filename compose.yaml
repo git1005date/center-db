@@ -38,9 +38,21 @@ services:
       - "8082:8080"
     volumes:
       - storage:/var/www/html/storage
+      # The desktop app's updates, served by nginx as static files (filled by the updates service).
+      - updates:/var/www/html/public/updates:ro
     depends_on:
       db:
         condition: service_healthy
+
+  # Mirrors the desktop app's latest GitHub release into the updates volume every 5 minutes.
+  updates:
+    build: deploy/updates
+    restart: unless-stopped
+    environment:
+      # A fine-grained token with read-only Contents on the app's repository. Unset, the service only logs that.
+      GITHUB_TOKEN: ${FILING_UPDATES_TOKEN:-}
+    volumes:
+      - updates:/updates
 
   db:
     image: postgres:16-alpine
@@ -60,3 +72,4 @@ services:
 volumes:
   storage:
   pgdata:
+  updates:

@@ -22,6 +22,7 @@ storage/*.key
 tests
 docs
 tools
+deploy
 TODOS.md
 Dockerfile
 compose.yaml
